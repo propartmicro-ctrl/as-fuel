@@ -1,2 +1,2 @@
 # as-fuel
-AS Fuel - nutrition du sportif
+AS Fuel, la nutrition du sportif d'AS Coaching.
