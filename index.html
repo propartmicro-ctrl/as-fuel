@@ -1033,14 +1033,14 @@ function bgR(){if(L)return;const a=document.activeElement;if($('ask')&&$('ask').
 function render(){const lv=lvOf(totXP());$('ring').innerHTML=ring(lv,30);$('lvT').textContent='Niv. '+lv;$('pill').setAttribute('aria-label','Niveau AS '+lv+', ouvrir AS Coaching');
  const ask=!(S.cfg&&S.cfg.kg)&&VIEW!=='set';document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v===VIEW)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  $('main').innerHTML=nb(ask||!(S.cfg&&S.cfg.kg)?vAsk():{fuel:vFuel,race:vRace,meal:vMeal,set:vSet,today:vToday}[VIEW]());
- const f=$('ask');if(f){f.oninput=()=>f.dataset.t=1;f.onsubmit=e=>{e.preventDefault();const r=readF(f,cfg());if(typeof r==='string'){$('aerr').textContent=r;$('cK').focus();return}S.cfg=r;save();if(VIEW==='set')VIEW='today';go(VIEW);toast('Tes repères sont prêts')}}
+ const f=$('ask');if(f){f.oninput=()=>f.dataset.t=1;f.onsubmit=e=>{e.preventDefault();const r=readF(f,cfg());if(typeof r==='string'){$('aerr').textContent=r;$('cK').focus();return}S.cfg=r;save();if(VIEW==='set')VIEW='today';AS_USE('plan');go(VIEW);toast('Tes repères sont prêts')}}
  if($('prefs')){$('prefs').onsubmit=e=>e.preventDefault();$('prefs').onchange=()=>{const r=readF($('prefs'),cfg());if(typeof r==='string'){$('perr').textContent=r;toast(r);return}$('perr').textContent='';S.cfg=r;save();toast('Tes repères sont ajustés')}}
  if($('adj'))$('adj').onchange=e=>{S.cfg={...cfg(),adj:+e.target.value};save();toast('Quantités ajustées')};
  if($('rf'))$('rf').onsubmit=e=>{e.preventDefault();saveRace()};if($('rTy'))$('rTy').onchange=()=>{const k=$('rTy').value,b=NR||(races().length?raceCur():newRace());const n={...b,ty:k,date:$('rD').value,name:$('rN').value,start:$('rS').value,t:RT[k].def.slice(),src:'me',cb:RT[k].cb||0,cr:RT[k].cr||0};NR=n;render()}}
 function saveRace(){const R=NR||(races().length?raceCur():newRace()),ty=$('rTy')?$('rTy').value:R.ty,Y=RT[ty],t=[...document.querySelectorAll('[data-lt]')].map(i=>hm(i.value)),d=$('rD')?$('rD').value:R.date;
  if($('rD')&&!(d>=today())){$('rE').textContent='Choisis une date à venir.';return}if(t.some((x,i)=>!(x>=0)||(t.length===1||i%2===0)&&x<5)||t.reduce((a,b)=>a+b,0)>2880){$('rE').textContent='Vérifie tes temps, par exemple 5:30 pour 5 h 30.';return}
  const p={start:$('rS').value||'07:00',t};if($('rK'))p.km=parseFloat($('rK').value.replace(',','.'))||0;
- if(R.src==='multi')setRace(R,p);else{S.race={cb:Y.cb||0,cr:Y.cr||0,temp:seasT(d),...R,...p,ty,date:d,name:$('rN').value.trim()||Y.n};delete S.race.src;save();NR=null;RI=Math.max(0,races().findIndex(r=>r.src==='me'))}render();scrollTo(0,0);toast('Plan recalculé')}
+ if(R.src==='multi')setRace(R,p);else{S.race={cb:Y.cb||0,cr:Y.cr||0,temp:seasT(d),...R,...p,ty,date:d,name:$('rN').value.trim()||Y.n};delete S.race.src;save();NR=null;RI=Math.max(0,races().findIndex(r=>r.src==='me'))}AS_USE('plan');render();scrollTo(0,0);toast('Plan recalculé')}
 const go=v=>{VIEW=v;NR=null;render();scrollTo(0,0)};
 const keepY=f=>{const y=scrollY,o=[...document.querySelectorAll('main details')].map(d=>d.open);f();document.querySelectorAll('main details').forEach((d,i)=>{if(o[i])d.open=true});scrollTo(0,y)};
 const dlg=h=>{const d=$('dlg');d.innerHTML=nb(h);if(!d.open)d.showModal();d.scrollTop=0;return d},shut=()=>{if($('dlg').open)$('dlg').close()};
@@ -1068,7 +1068,7 @@ function logForm(o){const P=PR(),c={...o.c},SHOW=P.filter(p=>p.on||c[p.id]);
  $('dx').onclick=()=>{forget();shut();render()};$('lf').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;const k=b.dataset.st,stp=PROD.find(p=>p.id===k).ty==='drink'?.5:1;c[k]=clampN((c[k]||0)+stp*b.dataset.d,0,60);$('st-'+k).textContent=num(c[k])};
  $('lf').onsubmit=e=>{e.preventDefault();const f=i=>parseFloat(($(i).value||'').replace(',','.'))||0,l={id:rid('test'),date:$('lD').value,sp:$('lS').value,min:f('lM'),temp:$('lT').value===''?seasT(today()):f('lT'),ml:f('lL'),xg:f('lX'),k0:f('lA'),k1:f('lB'),st:+$('lf').querySelector('input[name=st]:checked').value,c,sid:o.sid||''};
   if(!(l.min>=10)){$('lE').textContent='Indique la durée.';return}if((l.k0>0)!==(l.k1>0)||l.k0&&(l.k0<30||l.k0>200||Math.abs(l.k0-l.k1)>8)){$('lE').textContent='Vérifie tes deux poids.';return}
-  const r=logCalc(l,PR()),t0=cfg().tol,t1=tolUp(t0,l,r);Object.assign(l,r,{xp:S.log.some(x=>x.date===l.date&&x.xp)?0:LOGXP});S.log.push(l);S.log.sort((a,b)=>a.id.localeCompare(b.id));if(t1!==t0)S.cfg={...cfg(),tol:t1};save();forget();render();resUI(l,t0,t1)}}
+  const r=logCalc(l,PR()),t0=cfg().tol,t1=tolUp(t0,l,r);Object.assign(l,r,{xp:S.log.some(x=>x.date===l.date&&x.xp)?0:LOGXP});AS_USE(o.end?'fin':'note');S.log.push(l);S.log.sort((a,b)=>a.id.localeCompare(b.id));if(t1!==t0)S.cfg={...cfg(),tol:t1};save();forget();render();resUI(l,t0,t1)}}
 function resUI(l,t0,t1){const o=[];if(l.pct!=null)o.push(l.pct<-.3?'<b>Tu as pris du poids pendant l’effort : tu as trop bu.</b> Bois moins la prochaine fois, c’est important pour ta santé.':l.pct>2?`Tu as perdu ${num(l.pct)} % de ton poids. Bois un peu plus la prochaine fois, sans te forcer.`:'Tu as bu juste ce qu’il faut.');
  if(t1>t0)o.push(`Ton estomac suit : ta cible à vélo passe de ${t0} à <b>${t1} g/h</b>.`);if(t1<t0)o.push(`On redescend de ${t0} à <b>${t1} g/h</b> à vélo, le temps que ça passe mieux. Essaie des prises plus petites et plus d’eau avec les gels.`);if(l.st===2&&t1===t0)o.push('Un peu lourd : garde la même quantité, en plus petites prises.');
  dlg(`<h3 style="font-size:20px">${SP[l.sp]} · ${fmtMin(l.min)}</h3><div class="stats"><div><b>${l.gh} g/h</b><span>${l.g} g de glucides</span></div>${l.ml?`<div><b>${l.mlh} ml/h</b><span>de boisson</span></div>`:''}${l.sw?`<div><b>${lit(l.sw)}/h</b><span>de transpiration</span></div>`:''}</div>${o.map(x=>`<p class="why">${x}</p>`).join('')}${l.xp?`<p class="note">+${l.xp} XP</p>`:''}<button class="b1 full" id="dx" style="margin-top:12px">Continuer</button>`);$('dx').onclick=shut}
@@ -1084,7 +1084,7 @@ const wake=async()=>{try{if(L&&navigator.wakeLock&&document.visibilityState==='v
 const CUR='as_fuel_cur',keep=()=>{if(L)ls(CUR,{...L,u:USER&&USER.id||'',seen:Date.now()})},forget=()=>{REC=null;try{localStorage.removeItem(CUR)}catch(e){}};
 /* a sip every 15 minutes; food is moved to the nearest sip so there are fewer interruptions */
 function queue(s){const{d,x}=plan(s),q=[];if(x.sip)for(let t=15;t<s.min-4;t+=15)q.push({t,ml:x.sip});x.ev.forEach(e=>{const n=q.find(y=>Math.abs(y.t-e.t)<=7&&!y.p);if(n)n.p=e.p.id;else q.push({t:e.t,p:e.p.id})});return{q:q.sort((a,b)=>a.t-b.t),nb:x.nb,V:x.V,D:x.D?x.D.id:''}}
-function start(id){const s=findS(id);if(!s)return;const o=queue(s);if(!o.q.length){toast('Rien à prendre sur cette séance : bois à ta soif');return}shut();dlg(`<h3 style="font-size:20px">Prêt ?</h3><p class="why" style="margin-top:4px">${esc(s.t)} : ${o.q.length} rappels sur ${fmtMin(s.min)}.</p><p class="note">Garde cette page ouverte et l’écran allumé : téléphone en poche et écran éteint, les rappels peuvent se taire. Idéal sur home trainer ou support de guidon.</p><div class="rw"><button class="b2" id="dx">Annuler</button><button class="b1" id="gx" style="flex:1">C’est parti</button></div>`);$('dx').onclick=shut;$('gx').onclick=()=>{shut();liveStart({t:s.t,sp:s.sp,min:s.min,temp:s.temp,sid:s.id==='calc'?'':s.id,...o,i:0,t0:Date.now(),pz:0,c:{},ml:0,al:0})}}
+function start(id){const s=findS(id);if(!s)return;const o=queue(s);if(!o.q.length){toast('Rien à prendre sur cette séance : bois à ta soif');return}shut();dlg(`<h3 style="font-size:20px">Prêt ?</h3><p class="why" style="margin-top:4px">${esc(s.t)} : ${o.q.length} rappels sur ${fmtMin(s.min)}.</p><p class="note">Garde cette page ouverte et l’écran allumé : téléphone en poche et écran éteint, les rappels peuvent se taire. Idéal sur home trainer ou support de guidon.</p><div class="rw"><button class="b2" id="dx">Annuler</button><button class="b1" id="gx" style="flex:1">C’est parti</button></div>`);$('dx').onclick=shut;$('gx').onclick=()=>{AS_USE('debut');shut();liveStart({t:s.t,sp:s.sp,min:s.min,temp:s.temp,sid:s.id==='calc'?'':s.id,...o,i:0,t0:Date.now(),pz:0,c:{},ml:0,al:0})}}
 function liveStart(o){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}L=o;$('live').hidden=false;document.body.classList.add('live');document.body.style.overflow='hidden';
  $('live').innerHTML=`<div class="in"><div class="lt"><span id="lvB"></span><button class="k vo" data-lk="voice" id="lvV"></button></div><div class="lbar"><i id="lvP"></i></div><div class="lh"><h2 id="lvH"></h2><p id="lvN"></p></div><button class="tap" id="tap" data-lk="tap"><span class="t1" id="t1"></span><span class="t2" id="t2"></span><span class="t3" id="t3"></span><span class="t4" id="t4"></span></button><ul id="lvL"></ul><div class="lc2"><button class="k" data-lk="skip">Passer</button><button class="k" data-lk="pause" id="lvZ"></button><button class="k" data-lk="end">Terminer</button></div></div>`;
  wake();clearInterval(TM);TM=setInterval(tick,250);draw();keep()}
@@ -1113,7 +1113,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(d.lk)return liveKey(d.lk);if(d.v){shut();return go(d.v)}if(d.sync)return pull();if(d.ft){FT=d.ft;return render()}if(d.ri){RI=+d.ri;return render()}if(d.mt){MT=d.mt;return render()}
  if(d.slot){MT=d.slot==='co'?(sesOn(today()).some(s=>!s.done)?'av':'ap'):d.slot;return go('meal')}if(d.mtg){MT=d.mtg;shut();return go('meal')}if(d.meal)return mealUI(d.meal,slotG(MT));
  if(d.hab){const k=today(),h={...S.hab[k]};h[d.hab]=!h[d.hab];h.at=Date.now();const l0=lvOf(totXP());S.hab={...S.hab,[k]:h};if(!habN(h))S.del['hab-'+k]=Date.now();save();keepY(render);const l1=lvOf(totXP()),n=document.querySelector(`[data-hab="${d.hab}"]`);if(n)n.focus({preventScroll:true});if(h[d.hab])toast(l1>l0?'Niveau AS '+l1+' !':'+'+HABXP+' XP');return}
- if(d.ses)return sesUI(d.ses);if(d.start)return start(d.start);if(d.add)return addUI();if(d.load)return loadUI();if(d.log)return logUI(d.log);
+ if(d.ses)return sesUI(d.ses);if(d.start)return start(d.start);if(d.add)return addUI();if(d.load)return loadUI();if(d.log){AS_USE('bilan');return logUI(d.log)};
  if(d.new)return logForm({sp:'ride'});if(d.tst){const s=findS(d.tst)||sesOn(today()).find(x=>x.id===d.tst);return s&&logForm({sp:s.sp,min:s.min,temp:s.temp,sid:s.id})}
  if(d.nrace){NR=newRace();NR.date='';render();return scrollTo(0,0)}if(d.rt0){const R=raceCur();setRace(R,{temp:seasT(R.date)});return keepY(render)}if(d.ncancel){NR=null;return render()}if(d.rdel){dlg('<h3 style="font-size:20px">Supprimer cette course ?</h3><p class="why">Ses temps et ses cibles seront effacés.</p><div class="rw"><button class="b2" id="qN">Garder</button><button class="b1" id="qY" style="flex:1">Supprimer</button></div>');$('qN').onclick=shut;$('qY').onclick=()=>{S.race=null;RI=0;save();shut();render()};return}
  if(d.copy){const T=planText();(navigator.clipboard?navigator.clipboard.writeText(T):Promise.reject()).then(()=>toast('Plan copié'),()=>{dlg(`<h3 style="font-size:20px">Ton plan</h3><textarea readonly style="width:100%;height:50vh;font:14px/1.5 Inter,sans-serif;margin-top:10px">${esc(T)}</textarea><button class="b1 full" id="dx" style="margin-top:12px">Fermer</button>`);$('dx').onclick=shut});return}if(d.print)return printC();
@@ -1203,6 +1203,32 @@ window.AS_AVIS={app:'fuel',name:'AS Fuel',cache:'as-fuel-',sb:()=>sb};
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-avis]');if(!b)return;e.preventDefault();open()});
 })();
 /*END-AS-AVIS*/</script>
+<script>/*AS-USAGE*/
+window.AS_USAGE={app:'fuel',sb:()=>sb};
+/* AS Coaching · usage count, shared by every AS app (same code everywhere: edit as-usage.js, then run patch_usage.py).
+   Usage: window.AS_USAGE={app, sb} before this code, then AS_USE('plan') where something happens. Openings are counted here.
+   Signed in only. Sends the app and the action, never their content. Nothing is written on the device.
+   The database (portal repo, supabase/usages.sql) adds up per day and answers false when the person refused. */
+(function(){
+ const C=window.AS_USAGE,Q=[];let who='',off='',busy=false,hid=0,box=null;
+ const flush=async()=>{if(busy||!Q.length||!box)return;busy=true;
+  try{const r=await box.auth.getSession(),u=r.data&&r.data.session&&r.data.session.user;
+   if(!u||u.id===off)Q.length=0;
+   while(Q.length){const a=Q[0],{data,error,status}=await box.rpc('usage_ajout',{p_app:C.app,p_action:a});
+    if(error&&(navigator.onLine===false||!status))break; /* no network: kept until it is back, or the page is closed */
+    if(error||data===false){off=u.id;Q.length=0}else if(Q[0]===a)Q.shift()}}
+  catch(e){}finally{busy=false}};
+ window.AS_USE=a=>{if(Q.length<40)Q.push(a);flush()};
+ const enter=u=>{if(u===who)return;Q.length=0;who=u;if(u)setTimeout(()=>AS_USE('ouvre'),0)};
+ /* some apps create their client a little later */
+ let n=0;const wait=()=>{box=C.sb&&C.sb()||null;if(!box){if(n++<60)setTimeout(wait,1000);return}
+  box.auth.onAuthStateChange((e,s)=>{enter(s&&s.user?s.user.id:'')})};
+ wait();
+ addEventListener('online',flush);
+ /* an installed app stays open for days: back after half an hour is a new opening */
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>18e5&&who){hid=0;AS_USE('ouvre')}else flush()});
+})();
+/*END-AS-USAGE*/</script>
 <script>window.AS_INSTALL={name:'AS Fuel',key:'fuel',bottom:84};
 /* AS Coaching · install banner shared by every AS app.
    Shows "Installer" where the browser allows it (Android, Chrome, Edge) and the steps on iPhone/iPad.
